@@ -23,7 +23,7 @@ We do not sell your personal information. We share it only with service provider
 ## Data security and retention
 We use reasonable technical measures to protect your data. We keep your information for as long as your account is active or as needed to provide the service and meet legal obligations.
 ## Your choices
-You can ask us to correct or delete your account data at any time by contacting us.
+You can delete your account and data yourself at any time from the page /delete-account on our website (mobile number + OTP), or ask us to correct your data by contacting us.
 ## Contact
 ${contact}`,
 

@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ApiError, USER_COOKIE } from '@/lib/api';
-import { requestOtp, verifyOtp } from '@/lib/user-auth';
+import { deleteAccountWithOtp, requestDeleteOtp, requestOtp, verifyOtp } from '@/lib/user-auth';
 import { execute } from '@/lib/db';
 
 async function setUserCookie(token: string) {
@@ -57,4 +57,30 @@ export async function sendContact(fd: FormData) {
     String(fd.get('subject') || '').slice(0, 120) || null, String(fd.get('payment_id') || '').slice(0, 100) || null, message.slice(0, 5000),
   ]);
   redirect('/contact?sent=1');
+}
+
+
+// ---- Delete my account (/delete-account): phone -> OTP -> confirm ----
+const delErr = (m: string, phone = '') => redirect(`/delete-account?error=${encodeURIComponent(m)}${phone ? `&phone=${encodeURIComponent(phone)}&sent=1` : ''}`);
+
+export async function webDeleteSendOtp(fd: FormData) {
+  let phone = '';
+  try {
+    phone = (await requestDeleteOtp(String(fd.get('phone') || ''))).phone;
+  } catch (e) {
+    delErr(e instanceof ApiError ? e.message : 'OTP नहीं भेजा जा सका');
+  }
+  redirect(`/delete-account?phone=${phone}&sent=1`);
+}
+
+export async function webDeleteAccount(fd: FormData) {
+  const phone = String(fd.get('phone') || '');
+  if (!fd.get('confirm')) delErr('डिलीट करने के लिए पुष्टि वाला बॉक्स टिक करें', phone);
+  try {
+    await deleteAccountWithOtp(phone, String(fd.get('otp') || ''));
+    (await cookies()).delete(USER_COOKIE);
+  } catch (e) {
+    delErr(e instanceof ApiError ? e.message : 'अकाउंट डिलीट नहीं हो सका, दोबारा कोशिश करें', phone);
+  }
+  redirect('/delete-account?done=1');
 }

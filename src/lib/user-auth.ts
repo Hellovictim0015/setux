@@ -85,12 +85,9 @@ export async function requestOtp(phoneRaw?: string) {
   return { sent: true, phone, resend_in: RESEND_MS / 1000, expires_in: OTP_TTL_MS / 1000 };
 }
 
-/** Step 2: check the OTP, then log in (creating the account on first login). */
-export async function verifyOtp(phoneRaw?: string, codeRaw?: string) {
-  const phone = normalizePhone(phoneRaw);
-  const code = (codeRaw || '').replace(/\D/g, '');
+/** Checks the OTP for a phone (the reviewer number accepts its fixed OTP). Throws ApiError when wrong/expired. Returns true for the reviewer login. */
+async function checkOtp(phone: string, code: string): Promise<boolean> {
   if (code.length !== 6) throw new ApiError('6 अंकों का OTP डालें');
-
   const fixed = await reviewLogin(phone);
   if (fixed) {
     // reviewer account: the fixed OTP is accepted every time (and never for any other number)
@@ -114,6 +111,14 @@ export async function verifyOtp(phoneRaw?: string, codeRaw?: string) {
     const used = await execute('UPDATE otp_codes SET used = 1 WHERE id = ? AND used = 0', [row.id]);
     if (used.affectedRows !== 1) throw new ApiError('OTP पहले ही इस्तेमाल हो चुका है, नया OTP मँगाएँ', 401);
   }
+  return !!fixed;
+}
+
+/** Step 2: check the OTP, then log in (creating the account on first login). */
+export async function verifyOtp(phoneRaw?: string, codeRaw?: string) {
+  const phone = normalizePhone(phoneRaw);
+  const code = (codeRaw || '').replace(/\D/g, '');
+  const fixed = await checkOtp(phone, code);
 
   let u = await queryOne<UserRow>('SELECT id, name, phone, email, prep_exam, is_active FROM users WHERE phone = ?', [phone]);
   let isNew = false;
@@ -129,4 +134,32 @@ export async function verifyOtp(phoneRaw?: string, codeRaw?: string) {
     user: { id: u.id, name: u.name, phone: u.phone, email: u.email, prep_exam: u.prep_exam },
     is_new: isNew,
   };
+}
+
+
+/** Account deletion, step 1: OTP only for numbers that really have an account (no SMS is wasted on others; the page answers the same either way). */
+export async function requestDeleteOtp(phoneRaw?: string) {
+  const phone = normalizePhone(phoneRaw);
+  const u = await queryOne<{ id: number }>("SELECT id FROM users WHERE phone = ? AND is_active = 1", [phone]);
+  if (!u) return { phone };
+  await requestOtp(phone);
+  return { phone };
+}
+
+/**
+ * Account deletion, step 2: after the OTP is verified the account is erased: test history, enrolments and assigned exams are deleted
+ * and the profile is anonymised. Payment records (orders) are kept without personal details because tax/accounting rules require it.
+ */
+export async function deleteAccountWithOtp(phoneRaw?: string, codeRaw?: string) {
+  const phone = normalizePhone(phoneRaw);
+  const code = (codeRaw || '').replace(/\D/g, '');
+  await checkOtp(phone, code);
+  const u = await queryOne<{ id: number }>('SELECT id FROM users WHERE phone = ?', [phone]);
+  if (!u) throw new ApiError('इस नंबर पर कोई खाता नहीं मिला', 404);
+  await execute('DELETE FROM attempts WHERE user_id = ?', [u.id]);
+  await execute('DELETE FROM user_exams WHERE user_id = ?', [u.id]);
+  await execute('DELETE FROM enrollments WHERE user_id = ?', [u.id]);
+  await execute('DELETE FROM otp_codes WHERE phone = ?', [phone]);
+  await execute("UPDATE users SET name = 'Deleted user', phone = ?, email = NULL, password_hash = NULL, prep_exam = NULL, is_active = 0 WHERE id = ?", [`deleted-${u.id}`, u.id]);
+  return { deleted: true };
 }

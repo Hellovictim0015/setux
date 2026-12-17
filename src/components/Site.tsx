@@ -51,7 +51,7 @@ export function SiteFooter({ s }: { s: Settings }) {
           <span className="muted small" style={{ lineHeight: 1.6 }}>सरकारी परीक्षाओं के लिए MCQ अभ्यास ऐप। यह एक निजी शैक्षिक मंच है, किसी सरकारी विभाग से संबद्ध नहीं।</span>
         </div>
         <nav aria-label="नीतियाँ">
-          <Link href="/policy/privacy">Privacy Policy</Link><Link href="/policy/terms">Terms</Link><Link href="/policy/refund">Refund Policy</Link><Link href="/policy/payment">Payment Policy</Link><Link href="/contact">Contact</Link>
+          <Link href="/policy/privacy">Privacy Policy</Link><Link href="/policy/terms">Terms</Link><Link href="/policy/refund">Refund Policy</Link><Link href="/policy/payment">Payment Policy</Link><Link href="/delete-account">Delete Account</Link><Link href="/contact">Contact</Link>
         </nav>
       </div>
     </footer>
