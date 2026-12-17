@@ -1,0 +1,34 @@
+{
+  "name": "setux-nextjs-admin-website",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start -p 3000",
+    "db:setup": "node scripts/setup-db.mjs",
+    "db:demo": "node scripts/setup-db.mjs --demo"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "jose": "^5.9.6",
+    "katex": "^0.19.1",
+    "mysql2": "^3.11.5",
+    "next": "^15.3.0",
+    "papaparse": "^5.4.1",
+    "razorpay": "^2.9.5",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "sanitize-html": "^2.18.2"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20.17.0",
+    "@types/papaparse": "^5.3.15",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/sanitize-html": "^2.16.2",
+    "typescript": "^5.6.3"
+  }
+}

@@ -1,0 +1,97 @@
+[
+  {
+    "question": "एक वस्तु ₹800 में खरीदकर ₹920 में बेची गई। लाभ प्रतिशत ज्ञात कीजिए।",
+    "question_image": null,
+    "options": [
+      {
+        "text": "12%",
+        "image": null
+      },
+      {
+        "text": "15%",
+        "image": null
+      },
+      {
+        "text": "18%",
+        "image": null
+      },
+      {
+        "text": "20%",
+        "image": null
+      }
+    ],
+    "correct": "B",
+    "marks": 2,
+    "negative_marks": 0.5,
+    "explanation": "लाभ = 120; लाभ% = 120/800 × 100 = 15%",
+    "explanation_image": null,
+    "difficulty": "easy",
+    "topic": "लाभ-हानि",
+    "question_en": "An article bought for ₹800 was sold for ₹920. Find the profit percentage.",
+    "options_en": [
+      "12%",
+      "15%",
+      "18%",
+      "20%"
+    ],
+    "explanation_en": "Profit = 120; Profit% = 120/800 × 100 = 15%"
+  },
+  {
+    "question": "नीचे दी गई आकृति में कितने त्रिभुज हैं?",
+    "question_image": "https://your-site.com/img/q2.png",
+    "options": [
+      {
+        "text": "6",
+        "image": null
+      },
+      {
+        "text": "8",
+        "image": null
+      },
+      {
+        "text": "",
+        "image": "https://your-site.com/img/q2-c.png"
+      },
+      {
+        "text": "12",
+        "image": null
+      }
+    ],
+    "correct": "B",
+    "marks": 2,
+    "negative_marks": 0.5,
+    "explanation": "कुल 8 त्रिभुज बनते हैं।",
+    "explanation_image": null,
+    "difficulty": "medium",
+    "question_en": "How many triangles are there in the figure below?",
+    "options_en": [
+      "6",
+      "8",
+      "",
+      "12"
+    ],
+    "explanation_en": "There are 8 triangles in total."
+  },
+  {
+    "question": "Choose the synonym of: ABUNDANT",
+    "options": [
+      {
+        "text": "Plentiful"
+      },
+      {
+        "text": "Scarce"
+      },
+      {
+        "text": "Rare"
+      },
+      {
+        "text": "Little"
+      }
+    ],
+    "correct": "A",
+    "marks": 1,
+    "negative_marks": 0.25,
+    "explanation": "Abundant = existing in large quantities.",
+    "single_language": true
+  }
+]
