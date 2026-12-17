@@ -51,10 +51,29 @@ async function nextImage(fd: FormData, key: string, current: string | null, fold
 export async function loginAction(fd: FormData) {
   const email = str(fd, 'email').toLowerCase();
   const password = String(fd.get('password') ?? '');
-  const admin = await queryOne<{ id: number; password_hash: string }>('SELECT id, password_hash FROM admins WHERE email = ?', [email]);
-  if (!admin || !(await bcrypt.compare(password, admin.password_hash))) redirect('/admin/login?error=1');
+  // .env is the source of truth: ADMIN_EMAIL + ADMIN_PASSWORD always work, and the database row is synced to them.
+  const envEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const envPass = process.env.ADMIN_PASSWORD || '';
+  let adminId: number | null = null;
+  if (envEmail && envPass && email === envEmail && password === envPass) {
+    const hash = await bcrypt.hash(envPass, 10);
+    const row = await queryOne<{ id: number }>('SELECT id FROM admins WHERE email = ?', [email]);
+    if (row) {
+      await execute('UPDATE admins SET password_hash = ? WHERE id = ?', [hash, row.id]);
+      adminId = row.id;
+    } else {
+      const ins = await execute('INSERT INTO admins (name, email, password_hash, role) VALUES (?, ?, ?, ?)', [
+        process.env.ADMIN_NAME || 'Admin', email, hash, 'super',
+      ]);
+      adminId = ins.insertId;
+    }
+  } else {
+    const admin = await queryOne<{ id: number; password_hash: string }>('SELECT id, password_hash FROM admins WHERE email = ?', [email]);
+    if (admin && (await bcrypt.compare(password, admin.password_hash))) adminId = admin.id;
+  }
+  if (adminId === null) redirect('/admin/login?error=1');
   const remember = flag(fd, 'remember');
-  (await cookies()).set(ADMIN_COOKIE, await signToken({ sub: String(admin.id), role: 'admin' }, remember ? '30d' : '1d'), {
+  (await cookies()).set(ADMIN_COOKIE, await signToken({ sub: String(adminId), role: 'admin' }, remember ? '30d' : '1d'), {
     httpOnly: true, sameSite: 'lax', secure: (process.env.APP_URL || '').startsWith('https://'), path: '/', maxAge: remember ? 2592000 : 86400,
   });
   redirect('/admin');
